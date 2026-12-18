@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#162320" />
+    <title>ReplayCut · Clipping studio</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./studio.css" id="studioStyles" />
+    <!-- Keep the launch instructions readable even in a single-file preview. -->
+    <style>
+      body.launching > :not(#startHelp), body:not(.launching) > #startHelp { display: none !important }
+      body.launching { margin: 0; background: #f6f7f3 }
+      #startHelp {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font: 16px/1.55 Inter, "Segoe UI", Arial, sans-serif;
+        color: #192521;
+      }
+      #startHelp article {
+        box-sizing: border-box;
+        width: min(480px, 92vw);
+        padding: clamp(24px, 5vw, 40px);
+        background: white;
+        border: 1px solid #d8e0d7;
+        border-radius: 18px;
+        box-shadow: 0 12px 40px #172a240c;
+      }
+      #startHelp strong { display: flex; align-items: center; gap: 10px; font-size: 22px; letter-spacing: -1px }
+      #startHelp h1 { margin: 26px 0 10px; font-size: 30px; line-height: 1.15; letter-spacing: -1px }
+      #startHelp p { margin: 0 0 22px; color: #4d5b52 }
+      #startHelp a { display: inline-block; background: #25452e; border-radius: 8px; padding: 11px 18px; color: #fff; text-decoration: none; font-weight: 600 }
+    </style>
+  </head>
+  <body class="launching">
+    <div id="startHelp">
+      <article>
+        <strong>
+          <svg aria-hidden="true" width="36" height="36" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="13" fill="#bdedab" />
+            <path d="M12 13h12L16 35H7zm15 0 15 11-22 11z" fill="#172a24" />
+          </svg>
+          ReplayCut
+        </strong>
+        <h1>Start the clipping studio</h1>
+        <p>In the extracted <b>ReplayCut</b> folder, double-click <b>Start ReplayCut.cmd</b>. Keep the command window open while your clips process.</p>
+        <a id="studioLink" href="http://127.0.0.1:8765/">Open running studio ↗</a>
+      </article>
+    </div>
+    <aside class="rail">
+      <a class="brand" href="#studio"
+        ><img src="./mark.svg" width="34" height="34" alt="" />Replay<span>Cut</span></a
+      >
+      <nav aria-label="Workspace">
+        <a href="#studio" data-page="studio"><i data-i="studio"></i>Clipping studio</a
+        ><a href="#live" data-page="live"><i data-i="live"></i>Live monitors</a
+        ><a href="#library" data-page="library"><i data-i="clips"></i>Clip library</a
+        ><a href="#projects" data-page="projects"><i data-i="folder"></i>Projects</a>
+      </nav>
+      <button class="engineLink" id="settingsOpen"><i data-i="settings"></i>Engine settings</button>
+    </aside>
+    <div class="shell">
+      <header class="top">
+        <span>Workspace</span><b>/</b><strong id="crumb">Clipping studio</strong
+        ><span class="status"><em></em><span id="serverState">Connecting</span></span>
+      </header>
+      <main>
+        <section id="studioPage">
+          <div class="heading">
+            <div>
+              <h1>Clipping studio</h1>
+              <p>Turn long recordings and live streams into short, ranked clips.</p>
+            </div>
+          </div>
+          <section class="intake">
+            <div class="intakeHead">
+              <div>
+                <span class="symbol"><i data-i="cut"></i></span>
+                <h2>New clipping project</h2>
+                <p>Choose where your footage comes from.</p>
+              </div>
+              <div class="filmArt" aria-hidden="true">
+                <div class="strip stripBack"></div>
+                <div class="strip stripFront"><b>▶</b></div>
+                <div class="needle"></div>
+              </div>
+            </div>
+            <form id="sourceForm">
+              <div class="modes" role="group" aria-label="Source type">
+                <button type="button" data-mode="link" aria-pressed="true">
+                  <i data-i="link"></i>Video link</button
+                ><button type="button" data-mode="upload" aria-pressed="false">
+                  <i data-i="upload"></i>Upload file</button
+                ><button type="button" data-mode="live" aria-pressed="false">
+                  <i data-i="live"></i>Live stream
+                </button>
+              </div>
+              <div id="linkPane">
+                <label for="sourceUrl" id="urlLabel">Video URL</label
+                ><input
+                  id="sourceUrl"
+                  type="url"
+                  placeholder="Paste a YouTube, Twitch or Kick video link"
+                  autocomplete="off"
+                  required
+                /><small id="sourceHint">Use a public video, VOD, or platform clip.</small>
+              </div>
+              <div id="filePane" hidden>
+                <label class="drop" id="drop"
+                  ><i data-i="upload"></i><b id="fileLabel">Choose a video or drop it here</b
+                  ><small>MP4, MOV, MKV, WebM and more</small
+                  ><input type="file" id="sourceFile" accept="video/*,.mkv,.flv,.ts,.m4v,.wmv"
+                /></label>
+              </div>
+              <details id="clipSettings">
+                <summary>
+                  <i data-i="sliders"></i>Clip settings <span id="settingsSummary"></span>
+                </summary>
+                <div class="controls">
+                  <label
+                    >Analysis engine<select id="engine">
+                      <option value="local">Local models</option>
+                      <option value="gemini">Gemini multimodal</option>
+                    </select></label
+                  ><label
+                    >Output format<select id="ratio">
+                      <option>9:16</option>
+                      <option>16:9</option>
+                      <option>1:1</option>
+                    </select></label
+                  >
+                  <label
+                    >Framing<select id="framing">
+                      <option value="fit">Full frame + blur</option>
+                      <option value="track">Track face or action</option>
+                    </select></label
+                  ><label
+                    >Captions<select id="captions">
+                      <option value="studio">Studio bold</option>
+                      <option value="pop">Amber pop</option>
+                      <option value="minimal">Minimal</option>
+                      <option value="off">Off</option>
+                    </select></label
+                  >
+                  <label
+                    >Min length (s)<input
+                      type="number"
+                      id="minimum"
+                      min="3"
+                      max="120"
+                      value="15" /></label
+                  ><label
+                    >Max length (s)<input type="number" id="maximum" min="5" max="120" value="45"
+                  /></label>
+                  <label
+                    >Min score<input type="number" id="threshold" min="0" max="100" value="60" /></label
+                  ><label id="limitLabel"
+                    >Clip limit<input type="number" id="limit" min="1" max="50" value="8"
+                  /></label>
+                  <label
+                    >Pre-event (s)<input type="number" id="before" min="0" max="45" value="12" /></label
+                  ><label
+                    >Post-event (s)<input type="number" id="after" min="0" max="30" value="6"
+                  /></label>
+                  <label
+                    >Category<select id="category">
+                      <option value="">All categories</option>
+                      <option>Reaction</option>
+                      <option>Humor</option>
+                      <option>Surprise</option>
+                      <option>Emotion</option>
+                      <option>Story</option>
+                      <option>Debate</option>
+                      <option>Gameplay</option>
+                    </select></label
+                  >
+                  <label id="qualityField"
+                    >Speech model<select id="quality">
+                      <option value="balanced">Balanced · Base</option>
+                      <option value="fast">Fast · Tiny</option>
+                    </select></label
+                  >
+                  <label
+                    >Subtitle font<select id="font">
+                      <option>Arial</option>
+                      <option>Calibri</option>
+                      <option>Verdana</option>
+                      <option>Georgia</option>
+                      <option>Trebuchet MS</option>
+                    </select></label
+                  >
+                  <label>Highlight color<input type="color" id="color" value="#ffdb6d" /></label>
+                  <label
+                    >Approval<select id="approval">
+                      <option value="auto">Automatic</option>
+                      <option value="manual">Review first</option>
+                    </select></label
+                  >
+                  <label
+                    >Selection<select id="selection">
+                      <option value="all">All qualifying clips</option>
+                      <option value="best">Top picks · 72+ score</option>
+                    </select></label
+                  >
+                </div>
+                <div class="templateRow">
+                  <label
+                    >Saved template<select id="templateList">
+                      <option value="">Choose a template</option>
+                    </select></label
+                  ><button type="button" id="saveTemplate">Save settings as template</button
+                  ><button type="button" id="removeTemplate" hidden>Remove template</button>
+                </div>
+                <small id="engineHint">Local speech recognition downloads a model on first use.</small>
+              </details>
+              <div class="submitRow">
+                <span id="formatTag"><i data-i="format"></i><span>Vertical · 9:16</span></span
+                ><button type="submit" class="primary" id="generate">
+                  <i data-i="cut"></i><span>Generate clips</span>
+                </button>
+              </div>
+              <div id="formStatus" role="status"></div>
+              <progress id="uploadProgress" hidden max="100"></progress>
+            </form>
+          </section>
+          <div class="metrics">
+            <div><i data-i="folder"></i><span>Recordings processed</span><b id="statVideos">0</b></div>
+            <div><i data-i="clips"></i><span>Clips generated</span><b id="statClips">0</b></div>
+            <div><i data-i="live"></i><span>Active monitors</span><b id="statLive">0</b></div>
+          </div>
+          <div class="sectionHead">
+            <h2>Recent projects</h2>
+            <a href="#projects">All projects <span>↗</span></a>
+          </div>
+          <div id="recentJobs"></div>
+          <div class="sectionHead">
+            <h2>Top clips</h2>
+            <a href="#library">Clip library <span>↗</span></a>
+          </div>
+          <div id="topClips" class="cards"></div>
+        </section>
+        <section id="otherPage" hidden>
+          <div class="heading">
+            <div>
+              <h1 id="pageTitle"></h1>
+              <p id="pageDesc"></p>
+            </div>
+            <button id="newProject" class="primary">New project</button>
+          </div>
+          <div class="libraryTools" id="libraryTools" hidden>
+            <label
+              >Sort clips<select id="sort">
+                <option value="score">Highest score</option>
+                <option value="recent">Newest first</option>
+                <option value="entertainment">Most entertaining</option>
+                <option value="humor">Funniest</option>
+                <option value="emotion">Most emotional</option>
+                <option value="surprise">Most surprising</option>
+                <option value="story">Best storytelling</option>
+                <option value="debate">Most controversial</option>
+              </select></label
+            ><label
+              >Project<select id="filterJob">
+                <option value="">All projects</option>
+              </select></label
+            >
+          </div>
+          <div id="pageItems"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="engineDialog">
+      <div class="dialogHead">
+        <h2>Engine settings</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <form id="engineForm">
+        <p>
+          Local mode uses Whisper on this computer. Gemini analyzes video and audio together and sends a
+          compressed copy of each analysis window to Google.
+        </p>
+        <label for="modelName">Gemini model</label><input id="modelName" required maxlength="90" /><label
+          for="cloudKey"
+          >Gemini API key</label
+        ><input
+          id="cloudKey"
+          type="password"
+          autocomplete="off"
+          placeholder="Enter a key for this server session"
+        /><small id="cloudState"></small>
+        <div class="dialogFoot"><button class="primary">Save settings</button></div>
+      </form>
+    </dialog>
+    <dialog id="clipDialog" class="wide">
+      <div class="dialogHead">
+        <h2 id="clipTitle">Clip preview</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <div id="clipBody"></div>
+    </dialog>
+    <dialog id="jobDialog" class="wide">
+      <div class="dialogHead">
+        <h2 id="jobTitle">Project</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <div id="jobBody"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script>
+      if (location.protocol === 'file:') {
+        // A browser can navigate to the local server but cannot start a Python process.
+        const studio = document.getElementById('studioLink').href;
+        const probe = new Image();
+        function connect() {
+          if (!document.hidden) probe.src = studio + 'mark.svg?t=' + Date.now();
+        }
+        probe.onload = () => location.replace(studio + location.hash);
+        connect();
+        const retry = setInterval(connect, 3000);
+        setTimeout(() => clearInterval(retry), 120000);
+        document.addEventListener('visibilitychange', connect);
+      } else if (document.getElementById('studioStyles').sheet) {
+        const script = document.createElement('script');
+        script.src = './studio.js';
+        document.body.append(script);
+      }
+    </script>
+  </body>
+</html>

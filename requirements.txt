@@ -1,0 +1,10 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+imageio-ffmpeg>=0.6,<1
+yt-dlp[default,curl-cffi]>=2025.11.12
+faster-whisper>=1.1,<2
+opencv-python-headless>=4.10,<5
+av>=13,<19
+onnxruntime>=1.20,<2
+tokenizers>=0.20,<1
+filelock>=3.12,<5

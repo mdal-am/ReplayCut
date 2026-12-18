@@ -1,0 +1,49 @@
+# Local configuration and authentication
+.env
+.env.*
+accounts.json
+*.pem
+*.key
+cookies.txt
+
+# Local data, models and utilities
+/studio-data/
+/projects/
+/clips/
+/models/
+/tools/
+/runtime/
+*.sqlite*
+*.db
+*.log
+*.lock
+*.partial
+*.part
+*.zip
+
+# Media and subtitles
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.ts
+*.m3u8
+*.mp3
+*.m4a
+*.wav
+*.aac
+*.srt
+*.ass
+*.vtt
+
+# Python, editors and OS metadata
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
